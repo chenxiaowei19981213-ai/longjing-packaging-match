@@ -120,16 +120,31 @@ def product_dict(row):
 @app.get('/api/search')
 def search():
     query = request.args.get('q', '').strip()
+    if not query:
+        return jsonify([])
     with db() as con:
         listings = con.execute(
             '''SELECT id, store, region, erp_sku, name, seller_sku AS sku,
                       fnsku, photo IS NOT NULL AS has_photo
                FROM amazon_listings
                WHERE seller_sku = ? COLLATE NOCASE OR fnsku = ? COLLATE NOCASE
-               ORDER BY store, region, seller_sku''',
-            (query, query),
+                  OR instr(lower(seller_sku), lower(?)) > 0
+                  OR instr(lower(fnsku), lower(?)) > 0''',
+            (query, query, query, query),
         ).fetchall()
         results = [dict(row) for row in listings]
+        for product in results:
+            exact = product['sku'].casefold() == query.casefold() or product['fnsku'].casefold() == query.casefold()
+            suffix = product['sku'].casefold().endswith(query.casefold()) or product['fnsku'].casefold().endswith(query.casefold())
+            product['suspected'] = not exact
+            product['_match_rank'] = 0 if exact else (1 if suffix else 2)
+        results.sort(key=lambda product: (
+            product['_match_rank'],
+            0 if product['region'] == '美国' else (1 if product['region'] == '加拿大' else 2),
+            product['store'], product['region'], product['sku'],
+        ))
+        for product in results:
+            product.pop('_match_rank', None)
         if not results:
             rows = con.execute(
                 f'''SELECT {FIELDS} FROM products
@@ -152,7 +167,9 @@ def catalog():
         rows = con.execute(
             '''SELECT id, store, region, erp_sku, name, seller_sku AS sku,
                       fnsku, photo IS NOT NULL AS has_photo
-               FROM amazon_listings ORDER BY store, region, seller_sku'''
+               FROM amazon_listings
+               ORDER BY CASE region WHEN '美国' THEN 0 WHEN '加拿大' THEN 1 ELSE 2 END,
+                        store, region, seller_sku'''
         ).fetchall()
     return jsonify([dict(row) for row in rows])
 

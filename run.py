@@ -16,9 +16,9 @@ def load_local_env():
 
 load_local_env()
 
-from app import app, admin_password
+from app import app
 from waitress import serve
 
 if __name__ == '__main__':
-    print('SKU 管理员密码：', admin_password, flush=True)
+    print('Starting SKU lookup service', flush=True)
     serve(app, host='0.0.0.0', port=3000)

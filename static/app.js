@@ -113,9 +113,13 @@ async function search() {
   try {
     const rows = await api('search?q=' + encodeURIComponent(query));
     if (version !== queryVersion || !role) return;
-    $('searchStatus').textContent = rows.length ? `找到 ${rows.length} 条匹配记录，请核对店铺和售卖地区。` : '产品库中未找到该 SKU 或 FNSKU。';
+    const suspectedCount = rows.filter(product => product.suspected).length;
+    $('searchStatus').textContent = rows.length
+      ? `找到 ${rows.length} 条匹配记录${suspectedCount ? `，其中 ${suspectedCount} 条为疑似匹配` : ''}，请核对店铺和售卖地区。`
+      : '产品库中未找到该 SKU 或 FNSKU。';
     for (const product of rows) {
       const card = element('article', '', 'glass panel result');
+      if (product.suspected) card.append(element('span', '疑似匹配', 'match-badge'));
       if (product.has_photo) {
         const img = element('img');
         img.src = '/api/photo/' + encodeURIComponent(product.id ?? product.sku);
