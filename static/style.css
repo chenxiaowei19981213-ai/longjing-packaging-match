@@ -122,7 +122,7 @@ button:disabled { opacity: .55; cursor: wait; }
 .inline { margin-bottom: 10px; }
 .feedback { white-space: pre-wrap; margin: 12px 0; color: #254c6b; }
 .feedback:empty { display: none; }
-.match-badge { display: inline-flex; align-items: center; margin-bottom: 12px; padding: 5px 10px; border: 1px solid #c6dced; border-radius: 999px; background: #edf6fc; color: #315f83; font-size: .82rem; font-weight: 650; }
+.match-badge { display: inline-flex; align-items: center; margin-bottom: 16px; padding: 9px 16px; border: 1px solid #b7d5eb; border-radius: 999px; background: #edf6fc; color: #24577e; font-size: 1.08rem; font-weight: 700; }
 .inventory { margin-top: 16px; }
 .item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 0; border-bottom: 1px solid var(--line); }
 .item p, .result p { margin: 4px 0; overflow-wrap: anywhere; }

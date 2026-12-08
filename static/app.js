@@ -93,12 +93,12 @@ function element(tag, text, className) {
 function productInfo(product, heading) {
   const info = element('div');
   info.append(element(heading, product.name));
-  if (product.store) info.append(element('p', '店铺  ' + product.store));
-  if (product.region) info.append(element('p', '售卖地区  ' + product.region));
   if (product.sku) info.append(element('p', 'SKU  ' + product.sku));
-  if (product.erp_sku) info.append(element('p', 'ERP SKU  ' + product.erp_sku));
   if (product.fnsku) info.append(element('p', 'FNSKU  ' + product.fnsku));
   if (!product.fnsku && product.fnskus?.length) info.append(element('p', 'FNSKU  ' + product.fnskus.join('、')));
+  if (product.store) info.append(element('p', '店铺  ' + product.store));
+  if (product.region) info.append(element('p', '售卖地区  ' + product.region));
+  if (product.erp_sku) info.append(element('p', 'ERP SKU  ' + product.erp_sku));
   if (product.barcode) info.append(element('p', '条形码  ' + product.barcode));
   return info;
 }
