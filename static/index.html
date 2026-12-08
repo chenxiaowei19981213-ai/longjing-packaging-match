@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>龙京科技 · 产品识别</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/zxing-browser.min.js"></script>
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<header class="glass top">
+  <a href="/" class="brand"><img src="/static/logo.png" alt="龙京科技 LONGJING TEC"></a>
+  <span class="top-label">仓库产品识别</span>
+  <nav id="nav" hidden><button id="mode" class="quiet"></button><button id="logout" class="quiet">退出</button></nav>
+</header>
+<main>
+<section id="gate" class="glass login" hidden>
+  <div class="symbol"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg></div>
+  <h1 id="gateTitle">产品识别</h1><p id="gateHint">输入 SKU 或 FNSKU，快速核对仓库商品。</p>
+  <form id="login"><label for="password">访问密码</label><div class="password"><input id="password" type="password" autocomplete="current-password" required placeholder="请输入密码"><button id="showPassword" type="button" class="quiet">显示</button></div>
+  <button class="primary wide">进入系统 <span aria-hidden="true">→</span></button><p class="feedback" id="loginStatus" role="status"></p></form>
+  <button id="adminMode" class="quiet">管理员入口</button>
+</section>
+<section id="searchView" hidden>
+  <div class="lead"><div class="lead-copy"><span class="eyebrow">WAREHOUSE · FBA</span><h1>产品识别</h1><p>扫描或输入标签编号，快速确认商品信息。</p><div class="workflow"><span>01&nbsp; 扫描标签</span><i></i><span>02&nbsp; 核对 SKU</span><i></i><span>03&nbsp; 确认商品</span></div></div><div class="cut-type" aria-hidden="true"><b data-letter="F">F</b><b data-letter="B">B</b><b data-letter="A">A</b></div></div>
+  <div class="grid">
+  <article class="glass panel"><div class="symbol"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg></div><h2>编号查询</h2>
+    <form id="search"><label for="query">SKU、FNSKU 或条形码</label><div class="actions"><input id="query" placeholder="输入编号或条形码" required><button class="primary">搜索</button></div></form>
+  </article>
+  <article class="glass panel"><div class="symbol"><svg viewBox="0 0 24 24"><path d="M3 8V4h4m10 0h4v4m0 8v4h-4M7 20H3v-4M7 8v8m3-8v8m4-8v8m3-8v8"/></svg></div><h2>扫描标签</h2><p>支持商品条码及亚马逊 FNSKU 标签。</p><div class="actions"><button id="camera" class="primary">打开相机</button><button id="upload" class="secondary">上传照片</button></div></article>
+  </div><p class="feedback" id="searchStatus" role="status"></p><div id="results" class="grid"></div>
+</section>
+<section id="adminView" hidden>
+  <div class="lead"><h1>SKU 管理</h1><p>添加、更新或批量导入产品资料。</p></div>
+  <div class="grid">
+  <article class="glass panel"><span class="eyebrow">PRODUCT CATALOG</span><h2 id="editorTitle">新增 SKU</h2>
+    <form id="editor"><input type="hidden" name="listing_id"><label>品名<input name="name" required maxlength="200"></label><label>仓库 SKU（MSKU）<input name="sku" required maxlength="200"></label><label>FNSKU<input name="fnsku" maxlength="200"></label><label>ERP 系统 SKU<input name="erp_sku" maxlength="200"></label><div class="grid"><label>店铺<input name="store" required maxlength="200" placeholder="例如 01-US"></label><label>售卖地区<input name="region" required maxlength="200" placeholder="例如 美国"></label></div>
+   <div class="actions inline"><button type="button" class="secondary" id="scanEditor">扫码填入</button><button type="button" class="secondary" id="photoEditor">从照片读取</button></div>
+   <label>产品照片（选填）<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+   <div class="actions"><button class="primary">保存产品</button><button class="secondary" id="cancelEdit" type="button" hidden>取消编辑</button></div><p class="feedback" id="editStatus" role="status"></p></form>
+  </article>
+  <article class="glass panel"><span class="eyebrow">BULK UPDATE</span><h2>批量导入</h2><p>支持 XLSX 和 CSV。识别店铺、地区、ERP SKU、品名、MSKU 与 FNSKU。</p>
+   <form id="import"><label>选择表格<input type="file" name="file" accept=".csv,.xlsx" required></label><div class="actions"><button class="primary">检查表格</button><a class="secondary" href="/static/template.csv" download>下载模板</a></div><p id="importStatus" class="feedback" role="status"></p><button id="confirm" type="button" class="primary" hidden>确认导入</button></form>
+  </article></div>
+  <article class="glass panel inventory"><h2>产品库</h2><input id="filter" aria-label="筛选产品" placeholder="按名称、编号或条形码筛选"><div id="catalog"></div></article>
+</section>
+</main>
+<dialog id="scanner" class="glass panel"><div class="dialog-head"><h2>扫描条形码</h2><button class="secondary" id="closeScan">关闭</button></div><video id="video" muted playsinline></video><p id="scanStatus" role="status">请允许使用相机。</p><button class="secondary" id="scanFile">拍照或选择照片</button></dialog>
+<input type="file" id="barcodeFile" accept="image/*" hidden>
+<input type="file" id="captureFile" accept="image/*" capture="environment" hidden>
+</body></html>
