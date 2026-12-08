@@ -21,4 +21,4 @@ from waitress import serve
 
 if __name__ == '__main__':
     print('Starting SKU lookup service', flush=True)
-    serve(app, host='0.0.0.0', port=3000)
+    serve(app, host='0.0.0.0', port=int(os.environ.get('PORT', '3000')))
