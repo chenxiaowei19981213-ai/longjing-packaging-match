@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: longjing-product-search
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run.py
+    healthCheckPath: /
+    disk:
+      name: sku-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: ACCESS_PASSWORD
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SKU_DB
+        value: /var/data/products.sqlite3
+      - key: SESSION_SECRET
+        generateValue: true
