@@ -12,21 +12,51 @@ const kindInput=$('#kind');
 const filterInput=$('#filter');
 const addModal=$('#add-modal');
 const addForm=$('#add-form');
+const manageModal=$('#manage-modal');
+let editingId=null;
 
 function refreshCounts(){
   $('#record-count').textContent=products.length;
   $('#footer-count').textContent=products.length;
 }
-function openAddModal(){
+function openAddModal(record=null){
+  editingId=record?.id||null;
+  addForm.reset();
+  $('#modal-title').textContent=record?'编辑包装尺寸':'添加包装尺寸';
   $('#modal-error').classList.add('hidden');
   addModal.classList.remove('hidden');
   document.body.classList.add('modal-open');
+  if(record){addForm.elements.product.value=record.product||'';addForm.elements.sku.value=record.sku||'';addForm.elements.kind.value=record.kind||'内盒';addForm.elements.length.value=record.dims[0];addForm.elements.width.value=record.dims[1];addForm.elements.height.value=record.dims[2];addForm.elements.pack.value=record.pack||'';}
   addForm.elements.product.focus();
 }
 function closeAddModal(){
   addModal.classList.add('hidden');
   document.body.classList.remove('modal-open');
+  editingId=null;
 }
+
+
+function openManageModal(){renderManageList();manageModal.classList.remove('hidden');document.body.classList.add('modal-open');}
+function closeManageModal(){manageModal.classList.add('hidden');document.body.classList.remove('modal-open');}
+function saveCustom(next){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));}catch{throw Error('保存失败：请检查浏览器存储空间或隐私设置。');}customProducts=next;products=[...baseProducts,...customProducts];refreshCounts();if(hasSearched)matchProducts();}
+function renderManageList(){
+  const list=$('#manage-list');
+  $('#manage-error').classList.add('hidden');
+  if(!customProducts.length){list.innerHTML='<div class="manage-empty">还没有本机新增的尺寸记录。你可以添加记录，或导入 CSV 文件。</div>';return;}
+  list.innerHTML=customProducts.map(p=>`<article class="manage-row"><div class="manage-info"><strong>${escapeHtml(p.product)}</strong><span>${escapeHtml(p.sku||'无 SKU')} · ${escapeHtml(p.kind)} · ${p.dims.map(escapeHtml).join(' × ')} cm</span></div><div class="manage-row-actions"><button type="button" data-edit="${escapeHtml(p.id)}">编辑</button><button type="button" data-delete="${escapeHtml(p.id)}">删除</button></div></article>`).join('');
+  list.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{const record=customProducts.find(p=>p.id===b.dataset.edit);closeManageModal();openAddModal(record);}));
+  list.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>{const record=customProducts.find(p=>p.id===b.dataset.delete);if(!record||!confirm(`确定删除“${record.product}”这条尺寸吗？`))return;try{saveCustom(customProducts.filter(p=>p.id!==record.id));renderManageList();}catch(e){showManageError(e.message);}}));
+}
+function showManageError(message){const e=$('#manage-error');e.textContent=message;e.classList.remove('hidden');}
+function csvCell(value){return `"${String(value??'').replace(/"/g,'""')}"`;}
+function exportCsv(){const rows=[['产品名称','SKU','包装类型','长(cm)','宽(cm)','高(cm)','每箱装数','数据来源'],...products.map(p=>[p.product,p.sku,p.kind,...p.dims,p.pack||'',p.custom?'本机自定义':'原始尺寸库'])];const csv='\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='龙京科技包装尺寸备份.csv';a.click();URL.revokeObjectURL(url);}
+function parseCsv(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell='';}else if(c==='\n'){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell='';}else cell+=c;}if(cell||row.length){row.push(cell.replace(/\r$/,''));rows.push(row);}return rows.filter(r=>r.some(x=>x.trim()));}
+function normalizeHeader(value){return String(value||'').toLowerCase().replace(/[\s_（）()]/g,'');}
+async function importCsv(file){try{const rows=parseCsv((await file.text()).replace(/^\ufeff/,''));if(rows.length<2)throw Error('CSV 文件没有可导入的数据行。');const headers=rows[0].map(normalizeHeader);const find=names=>headers.findIndex(h=>names.includes(h));const ix={product:find(['产品名称','产品','品名','product']),sku:find(['sku','sku/产品编号','产品编号']),kind:find(['包装类型','类型','kind']),l:find(['长(cm)','长','length','length(cm)']),w:find(['宽(cm)','宽','width','width(cm)']),h:find(['高(cm)','高','height','height(cm)']),pack:find(['每箱装数','装数','pack'])};if([ix.product,ix.l,ix.w,ix.h].some(i=>i<0))throw Error('表头至少需要：产品名称、长、宽、高。可先导出 CSV 查看格式。');let added=0;const items=[];for(const r of rows.slice(1)){const product=(r[ix.product]||'').trim(),dims=[ix.l,ix.w,ix.h].map(i=>Number(String(r[i]||'').trim()));if(!product||dims.some(n=>!Number.isFinite(n)||n<=0))continue;const packVal=ix.pack>=0?Number(r[ix.pack]):NaN;items.push({id:`import-${Date.now()}-${added}-${Math.random().toString(36).slice(2,6)}`,sku:ix.sku>=0?(r[ix.sku]||'').trim():'',product,dims,kind:ix.kind>=0&&r[ix.kind]?r[ix.kind].trim():'内盒',period:'CSV导入',pack:Number.isInteger(packVal)&&packVal>0?packVal:null,custom:true});added++;}if(!items.length)throw Error('没有有效记录。请检查产品名称和长宽高均为正数。');saveCustom([...customProducts,...items]);renderManageList();$('#manage-list').scrollTop=$('#manage-list').scrollHeight;}catch(e){showManageError(e.message||'导入失败，请检查 CSV 文件格式。');}finally{$('#import-csv').value='';}}
+$('#export-csv').addEventListener('click',exportCsv);
+$('#import-csv').addEventListener('change',e=>{const file=e.target.files?.[0];if(file)importCsv(file);});
+manageModal.addEventListener('click',e=>{if(e.target===manageModal)closeManageModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!manageModal.classList.contains('hidden'))closeManageModal();});
 
 function matchProducts(){
   const target=[$('#length').value,$('#width').value,$('#height').value].map(Number).sort((a,b)=>b-a);
@@ -64,7 +94,9 @@ form.addEventListener('submit',e=>{e.preventDefault();matchProducts();});
 filterInput.addEventListener('input',renderResults);
 kindInput.addEventListener('change',()=>{if(hasSearched)matchProducts();});
 $('#reset').addEventListener('click',()=>{form.reset();filterInput.value='';latest=[];hasSearched=false;$('#result-tools').classList.add('hidden');$('#footnote').classList.add('hidden');$('#result-title').innerHTML='快速开始 <span>HOW IT WORKS</span>';$('#result-sub').textContent='填写一个近似尺寸，系统会自动筛选最相似的包装记录';panel.innerHTML='<div class="empty-state"><div class="empty-icon">▣</div><div class="empty-title">包装数据已准备就绪</div><div class="empty-desc">数据库包含内盒与外箱尺寸。输入目标尺寸后，这里会展示最接近的五项记录。</div><div class="steps"><span>①　输入尺寸</span><i></i><span>②　自动比对</span><i></i><span>③　查看前五名</span></div></div>';});
-$('#open-add').addEventListener('click',openAddModal);
+$('#open-add').addEventListener('click',()=>openAddModal());
+$('#open-manage').addEventListener('click',openManageModal);
+$('#close-manage').addEventListener('click',closeManageModal);
 $('#close-add').addEventListener('click',closeAddModal);
 $('#cancel-add').addEventListener('click',closeAddModal);
 addModal.addEventListener('click',e=>{if(e.target===addModal)closeAddModal();});
@@ -78,14 +110,14 @@ addForm.addEventListener('submit',e=>{
   const pack=f.get('pack')?Number(f.get('pack')):null;
   const error=$('#modal-error');
   if(!product||dims.some(x=>!Number.isFinite(x)||x<=0)||(pack!==null&&(!Number.isInteger(pack)||pack<1))){error.textContent='请填写产品名称和有效尺寸；每箱装数须为正整数。';error.classList.remove('hidden');return;}
-  const record={id:`custom-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,sku,product,dims,kind:String(f.get('kind')),period:'自定义添加',pack,custom:true};
-  const next=[...customProducts,record];
+  const record={id:editingId||`custom-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,sku,product,dims,kind:String(f.get('kind')),period:editingId?'自定义编辑':'自定义添加',pack,custom:true};
+  const next=editingId?customProducts.map(p=>p.id===editingId?record:p):[...customProducts,record];
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));}
   catch{error.textContent='浏览器暂时无法保存记录，请检查存储空间或隐私设置后再试。';error.classList.remove('hidden');return;}
   customProducts=next;
   products=[...baseProducts,...customProducts];
   refreshCounts();
-  addForm.reset();closeAddModal();
+  addForm.reset();closeAddModal();renderManageList();
   if(hasSearched)matchProducts();
 });
 fetch('products.json').then(r=>{if(!r.ok)throw Error('数据文件加载失败');return r.json();}).then(data=>{
