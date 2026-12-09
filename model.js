@@ -1,34 +1,32 @@
 const $=s=>document.querySelector(s);
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const normalize=s=>String(s??'').toUpperCase().replace(/[^A-Z0-9\u4E00-\u9FFF]/g,'');
+const normalize=s=>String(s??'').toLocaleUpperCase().replace(/[^A-Z0-9\u4E00-\u9FFF]/g,'');
 const input=$('#model-query');
-const kind=$('#model-kind');
 const panel=$('#model-results');
+const button=$('.model-search-button');
 let records=[];
 let hasLoaded=false;
 function initialState(){
-  $('#model-result-title').textContent='输入纸箱编号开始查询';
-  $('#model-result-sub').textContent='输入完整编号可精确定位，输入片段可模糊筛选。';
-  panel.innerHTML='<div class="empty-state"><div class="empty-icon">▦</div><div class="empty-title">纸箱型号查询</div><div class="empty-desc">查询结果会显示纸箱编号、产品名称、包装类型和对应尺寸。</div></div>';
+  $('#model-result-title').textContent='输入产品名称或 ERP SKU 开始查询';
+  $('#model-result-sub').textContent='产品名称与 ERP SKU 相互关联，输入任意一方即可查找。';
+  panel.innerHTML='<div class="empty-state"><div class="empty-icon">⌕</div><div class="empty-title">产品与纸箱编号查询</div><div class="empty-desc">输入产品名称可找 ERP SKU；输入 ERP SKU 可反查产品名称。</div></div>';
 }
-function search(){
-  const q=normalize(input.value);
-  if(!hasLoaded){return;}
+function search({feedback=false}={}){
+  const raw=input.value.trim(), q=normalize(raw);
+  if(!hasLoaded)return;
   if(!q){initialState();return;}
-  const selected=kind.value;
-  const matches=records.filter(p=>p.sku&&normalize(p.sku).includes(q)&&(selected==='全部包装'||p.kind===selected))
+  const matches=records.filter(p=>normalize(p.product).includes(q)||normalize(p.sku).includes(q))
     .sort((a,b)=>{
-      const aa=normalize(a.sku),bb=normalize(b.sku);
-      const rank=x=>x===q?0:x.startsWith(q)?1:2;
-      return rank(aa)-rank(bb)||aa.localeCompare(bb)||String(a.product).localeCompare(String(b.product),'zh-CN');
+      const rank=p=>[p.product,p.sku].some(v=>normalize(v)===q)?0:[p.product,p.sku].some(v=>normalize(v).startsWith(q))?1:2;
+      return rank(a)-rank(b)||a.product.localeCompare(b.product,'zh-CN')||a.sku.localeCompare(b.sku,'zh-CN');
     });
-  $('#model-result-title').textContent=matches.length?`找到 ${matches.length} 条相关尺寸`:'没有找到匹配的纸箱编号';
-  $('#model-result-sub').textContent=matches.length?`编号包含“${input.value.trim()}”的包装记录，已按完全匹配和开头匹配优先排序。`:'试试减少输入字符，或切换包装类型。';
-  if(!matches.length){panel.innerHTML='<div class="no-results">没有找到匹配项，请核对编号或尝试输入其中一段。</div>';return;}
-  panel.innerHTML=`<div class="model-result-grid">${matches.slice(0,60).map(p=>`<article class="model-result-card"><div class="model-card-top"><span class="type-pill">${escapeHtml(p.kind)}</span><span class="model-code">${escapeHtml(p.sku)}</span></div><h3>${escapeHtml(p.product)}</h3><div class="dimension-box"><div class="dimension-label">包装尺寸 <small>CM</small></div><div class="dimension-value">${p.dims.map(escapeHtml).join(' <span>×</span> ')}</div></div>${p.pack?`<div class="model-pack">每箱装数　<b>${escapeHtml(p.pack)}</b></div>`:''}<div class="model-period">${escapeHtml(p.period||'')}</div></article>`).join('')}</div>${matches.length>60?'<p class="model-limit-note">当前显示前 60 条，请继续输入编号缩小范围。</p>':''}`;
+  $('#model-result-title').textContent=matches.length?`找到 ${matches.length} 组对应关系`:'没有找到匹配项';
+  $('#model-result-sub').textContent=matches.length?`产品名称或 ERP SKU 包含“${raw}”的记录。`:'试试输入更短的产品名称片段或 SKU 片段。';
+  if(!matches.length){panel.innerHTML='<div class="no-results">没有找到匹配项，请检查输入内容或尝试更短的关键词。</div>';return;}
+  panel.innerHTML=`<div class="model-result-grid">${matches.slice(0,80).map(p=>`<article class="model-result-card"><div class="model-card-label">产品名称</div><h3>${escapeHtml(p.product)}</h3><div class="model-code-row"><span class="model-card-label">ERP 系统 SKU</span><span class="model-code">${escapeHtml(p.sku)}</span></div></article>`).join('')}</div>${matches.length>80?'<p class="model-limit-note">当前显示前 80 条，请继续输入关键词缩小范围。</p>':''}`;
+  if(feedback&&button)window.LongjingFeedback?.success(button);
 }
-$('#model-search-form').addEventListener('submit',e=>{e.preventDefault();search();});
-input.addEventListener('input',search);
-kind.addEventListener('change',search);
-$('#clear-search').addEventListener('click',()=>{input.value='';kind.value='全部包装';search();input.focus();});
-fetch('products.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{records=Array.isArray(data)?data:[];hasLoaded=true;$('#record-count').textContent=records.length;search();}).catch(()=>{hasLoaded=true;$('#record-count').textContent='0';$('#model-result-title').textContent='数据加载失败';$('#model-result-sub').textContent='请刷新页面后重试。';panel.innerHTML='<div class="no-results">纸箱资料暂时无法加载，请稍后刷新页面。</div>';});
+$('#model-search-form').addEventListener('submit',e=>{e.preventDefault();search({feedback:true});});
+input.addEventListener('input',()=>search());
+$('#clear-search').addEventListener('click',()=>{input.value='';search();input.focus();});
+fetch('carton-codes.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{records=Array.isArray(data)?data:[];hasLoaded=true;$('#record-count').textContent=records.length;search();}).catch(()=>{hasLoaded=true;$('#record-count').textContent='0';$('#model-result-title').textContent='数据加载失败';$('#model-result-sub').textContent='请刷新页面后重试。';panel.innerHTML='<div class="no-results">纸箱编号资料暂时无法加载，请稍后刷新页面。</div>';});
