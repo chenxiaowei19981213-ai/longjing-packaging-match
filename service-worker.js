@@ -1,5 +1,5 @@
-const CACHE_NAME='longjing-packaging-v7';
-const FILES=['./','./index.html','./style.css?v=pages2','./app.js?v=pages2','./model.html','./model.js?v=pages2','./products.json','./manifest.webmanifest','./assets/longjing-logo.svg'];
+const CACHE_NAME='longjing-packaging-v8';
+const FILES=['./','./index.html','./style.css?v=modern1','./app.js?v=modern1','./model.html','./model.js?v=modern1','./feedback.js?v=modern1','./scroll-snap.js?v=modern1','./carton-codes.json','./products.json','./manifest.webmanifest','./assets/longjing-logo.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('longjing-packaging-')&&k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
