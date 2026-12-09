@@ -30,7 +30,7 @@
     grid.addEventListener('pointerdown',()=>{state.userMoved=true;},{passive:true});
     update();
   }
-  function scan(root=document){root.querySelectorAll('.cards,.model-result-grid').forEach(attach);}
+  function scan(root=document){root.querySelectorAll('.cards').forEach(attach);}
   scan();new MutationObserver(()=>scan()).observe(document.body,{childList:true,subtree:true});
   if(reduce)reduce.addEventListener?.('change',()=>document.querySelectorAll('.is-settled').forEach(c=>c.classList.remove('is-settled')));
 })();
