@@ -71,3 +71,8 @@ body{font-family:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,
   .result-card .card-bottom{margin-top:14px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.cards,.model-result-grid{scroll-snap-type:none!important}.result-card,.model-result-card{transform:none!important;filter:none!important;opacity:1!important}}
+
+@media(max-width:760px){
+  .model-result-grid{display:grid;grid-template-columns:minmax(0,1fr);width:auto;margin:0;padding:14px 0 22px;overflow:visible;scroll-snap-type:none;scroll-padding:0;}
+  .model-result-card{flex:none;width:auto;max-width:none;transform:none;opacity:1;filter:none;scroll-snap-align:none;scroll-snap-stop:normal;}
+}
