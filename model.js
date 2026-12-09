@@ -23,7 +23,7 @@ function search({feedback=false}={}){
   $('#model-result-title').textContent=matches.length?`找到 ${matches.length} 组对应关系`:'没有找到匹配项';
   $('#model-result-sub').textContent=matches.length?`产品名称或 ERP SKU 包含“${raw}”的记录。`:'试试输入更短的产品名称片段或 SKU 片段。';
   if(!matches.length){panel.innerHTML='<div class="no-results">没有找到匹配项，请检查输入内容或尝试更短的关键词。</div>';return;}
-  panel.innerHTML=`<div class="model-result-grid">${matches.slice(0,80).map(p=>`<article class="model-result-card"><div class="model-card-label">产品名称</div><h3>${escapeHtml(p.product)}</h3><div class="model-code-row"><span class="model-card-label">ERP 系统 SKU</span><span class="model-code">${escapeHtml(p.sku)}</span></div></article>`).join('')}</div>${matches.length>80?'<p class="model-limit-note">当前显示前 80 条，请继续输入关键词缩小范围。</p>':''}`;
+  panel.innerHTML=`<div class="model-result-grid">${matches.slice(0,80).map(p=>`<article class="model-result-card"><div class="model-card-label">产品名称</div><h3>${escapeHtml(p.product)}</h3><div class="model-code-row"><span class="model-card-label">纸箱编号</span><span class="model-code">${escapeHtml(p.sku)}</span></div></article>`).join('')}</div>${matches.length>80?'<p class="model-limit-note">当前显示前 80 条，请继续输入关键词缩小范围。</p>':''}`;
   if(feedback&&button)window.LongjingFeedback?.success(button);
 }
 $('#model-search-form').addEventListener('submit',e=>{e.preventDefault();search({feedback:true});});
