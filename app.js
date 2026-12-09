@@ -78,6 +78,7 @@ function matchProducts(){
   $('#result-tools').classList.remove('hidden');
   $('#footnote').classList.remove('hidden');
   renderResults();
+  if(latest.length)window.LongjingFeedback?.success(form.querySelector('button[type="submit"]'));
 }
 
 function renderResults(){
