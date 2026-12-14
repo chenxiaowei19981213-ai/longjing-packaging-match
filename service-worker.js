@@ -1,5 +1,5 @@
-const CACHE_NAME='longjing-packaging-v31';
-const FILES=['./query-ux.js?v=1','./','./index.html','./style.css?v=modern3','./app.js?v=ux30','./model.html','./model.js?v=modern3','./accessory.html','./accessory.js?v=modern2','./accessory.css?v=1','./accessory-skus.json?rev=15','./theme.css?v=2','./feedback.js?v=mascot18','./scroll-snap.js?v=modern1','./carton-codes.json','./products.json','./manifest.webmanifest','./assets/longjing-logo.svg'];
+const CACHE_NAME='longjing-packaging-v32';
+const FILES=['./icons/desktop-180.png','./icons/desktop-192.png','./icons/desktop-512.png','./manifest.webmanifest?v=32','./query-ux.js?v=1','./','./index.html','./style.css?v=modern3','./app.js?v=ux30','./model.html','./model.js?v=modern3','./accessory.html','./accessory.js?v=modern2','./accessory.css?v=1','./accessory-skus.json?rev=15','./theme.css?v=2','./feedback.js?v=mascot18','./scroll-snap.js?v=modern1','./carton-codes.json','./products.json','./manifest.webmanifest','./assets/longjing-logo.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('longjing-packaging-')&&k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
