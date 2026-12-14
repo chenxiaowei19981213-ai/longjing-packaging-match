@@ -72,7 +72,7 @@ function matchProducts(){
       return {...p,score,pct};
     }).sort((a,b)=>a.score-b.score);
   const seen=new Set();
-  latest=ranked.filter(p=>{const key=p.sku||p.product;if(seen.has(key))return false;seen.add(key);return true;});
+  latest=ranked.filter(p=>{const key=[...p.dims].map(Number).sort((a,b)=>b-a).join('x');if(seen.has(key))return false;seen.add(key);return true;});
   $('#result-title').innerHTML='匹配结果 <span>TOP 5</span>';
   $('#result-sub').textContent=`针对 ${[$('#length').value,$('#width').value,$('#height').value].join(' × ')} cm 找到的相近包装`;
   $('#result-tools').classList.remove('hidden');
@@ -91,7 +91,7 @@ function renderResults(){
   }).join('')}</div>`;
 }
 
-form.addEventListener('submit',e=>{e.preventDefault();matchProducts();});
+form.addEventListener('submit',e=>{e.preventDefault();filterInput.value='';matchProducts();if(latest.length)document.querySelector('.results-section')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
 filterInput.addEventListener('input',renderResults);
 kindInput.addEventListener('change',()=>{if(hasSearched)matchProducts();});
 $('#reset').addEventListener('click',()=>{form.reset();filterInput.value='';latest=[];hasSearched=false;$('#result-tools').classList.add('hidden');$('#footnote').classList.add('hidden');$('#result-title').innerHTML='快速开始 <span>HOW IT WORKS</span>';$('#result-sub').textContent='填写一个近似尺寸，系统会自动筛选最相似的包装记录';panel.innerHTML='<div class="empty-state"><div class="empty-icon">▣</div><div class="empty-title">包装数据已准备就绪</div><div class="empty-desc">数据库包含内盒与外箱尺寸。输入目标尺寸后，这里会展示最接近的五项记录。</div><div class="steps"><span>①　输入尺寸</span><i></i><span>②　自动比对</span><i></i><span>③　查看前五名</span></div></div>';});
