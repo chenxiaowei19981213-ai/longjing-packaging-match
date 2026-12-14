@@ -69,7 +69,7 @@ function matchProducts(){
       const diff=d.map((x,i)=>Math.abs(x-target[i]));
       const score=Math.hypot(...diff);
       const pct=score/Math.hypot(...target)*100;
-      return {...p,score,pct};
+      return {...p,score,pct,axisDiff:d.map((x,i)=>x-target[i])};
     }).sort((a,b)=>a.score-b.score);
   const seen=new Set();
   latest=ranked.filter(p=>{const key=[...p.dims].map(Number).sort((a,b)=>b-a).join('x');if(seen.has(key))return false;seen.add(key);return true;});
@@ -87,7 +87,7 @@ function renderResults(){
   if(!items.length){panel.innerHTML='<div class="no-results">没有找到匹配项，试试清除产品筛选或更换尺寸。</div>';return;}
   panel.innerHTML=`<div class="cards">${items.map((p,i)=>{
     const label=p.pct<8?'高度接近':p.pct<18?'较为接近':'可供参考';
-    return `<article class="result-card rank-${i+1}"><div class="card-top"><div class="rank">${String(i+1).padStart(2,'0')}</div><span class="type-pill">${escapeHtml(p.kind)}</span><span class="match-pill">✓ ${label}</span></div><h3>${escapeHtml(p.product)}</h3><div class="sku-line">${p.sku?`<span>纸箱编号 ${escapeHtml(p.sku)}</span>`:''}<span>${escapeHtml(p.period)}</span></div><div class="dimension-box"><div class="dimension-label">包装尺寸 <small>CM</small></div><div class="dimension-value">${p.dims.map(escapeHtml).join(' <span>×</span> ')}</div><div class="bar"><i style="width:${Math.max(8,100-p.pct*2)}%"></i></div></div><div class="card-bottom"><span>尺寸差异</span><strong>${p.score.toFixed(1)} <small>cm</small></strong><span class="percent">约 ${p.pct.toFixed(1)}%</span></div>${p.pack?`<div class="pack-note">每箱约 <b>${escapeHtml(p.pack)}</b> 套 / 个</div>`:''}</article>`;
+    return `<article class="result-card rank-${i+1}"><div class="card-top"><div class="rank">${String(i+1).padStart(2,'0')}</div><span class="type-pill">${escapeHtml(p.kind)}</span><span class="match-pill">✓ ${label}</span></div><h3>${escapeHtml(p.product)}</h3><div class="sku-line">${p.sku?`<span>纸箱编号 ${escapeHtml(p.sku)}</span>`:''}<span>${escapeHtml(p.period)}</span></div><div class="dimension-box"><div class="dimension-label">包装尺寸 <small>CM</small></div><div class="dimension-value">${p.dims.map(escapeHtml).join(' <span>×</span> ')}</div><div class="bar"><i style="width:${Math.max(8,100-p.pct*2)}%"></i></div></div><div class="axis-differences"><small>旋转对齐后比较（包装 − 输入）</small>${p.axisDiff.map((delta,j)=>'<span class="'+(delta<0?'axis-smaller':'')+'">'+['长边','中边','短边'][j]+'：'+(Math.abs(delta)<0.00001?'相同':(delta<0?'偏小 ':'偏大 ')+Number(Math.abs(delta).toFixed(2))+' cm')+'</span>').join('')}</div><div class="card-bottom"><span>尺寸差异</span><strong>${p.score.toFixed(1)} <small>cm</small></strong><span class="percent">约 ${p.pct.toFixed(1)}%</span></div>${p.pack?`<div class="pack-note">每箱约 <b>${escapeHtml(p.pack)}</b> 套 / 个</div>`:''}</article>`;
   }).join('')}</div>`;
 }
 
