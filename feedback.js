@@ -1,12 +1,12 @@
 (()=>{
   let audioContext;
   const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  function chime(){
+  async function chime(){
     try{
       const Audio=window.AudioContext||window.webkitAudioContext;
       if(!Audio)return;
       audioContext??=new Audio();
-      if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+      if(audioContext.state==='suspended')await audioContext.resume();
       const osc=audioContext.createOscillator(),gain=audioContext.createGain(),now=audioContext.currentTime;
       osc.type='sine';osc.frequency.setValueAtTime(740,now);osc.frequency.exponentialRampToValueAtTime(990,now+.075);
       gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.07,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.105);
