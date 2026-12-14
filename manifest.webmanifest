@@ -11,13 +11,13 @@
   "theme_color": "#376bf5",
   "icons": [
     {
-      "src": "icons/desktop-192.png",
+      "src": "icons/desktop-192.png?v=33",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/desktop-512.png",
+      "src": "icons/desktop-512.png?v=33",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
