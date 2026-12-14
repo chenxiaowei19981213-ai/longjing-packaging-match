@@ -1,0 +1,4 @@
+.accessory-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.accessory-result-card{min-width:0}
+.accessory-variant{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #edf0ed;color:#53645a;font-size:13px}
+@media(max-width:760px){.accessory-result-grid{grid-template-columns:minmax(0,1fr);gap:12px}.accessory-result-card{width:auto;max-width:none}.accessory-variant{font-size:12px}}
