@@ -1,0 +1,26 @@
+name: Build desktop icons
+on:
+  push:
+    paths: ['icons/desktop-source.json', '.github/workflows/desktop-icons.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode PNG assets
+        run: |
+          python - <<'PY'
+          import json,base64,pathlib
+          for size,data in json.loads(pathlib.Path('icons/desktop-source.json').read_text()).items():
+              pathlib.Path('icons/desktop-'+size+'.png').write_bytes(base64.b64decode(data))
+          PY
+      - name: Commit icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add icons/desktop-*.png
+          git diff --cached --quiet || git commit -m "Publish white mascot home screen icons"
+          git push
