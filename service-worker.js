@@ -1,4 +1,4 @@
-const CACHE_NAME='longjing-packaging-v14';
+const CACHE_NAME='longjing-packaging-v15';
 const FILES=['./','./index.html','./style.css?v=modern3','./app.js?v=modern1','./model.html','./model.js?v=modern3','./accessory.html','./accessory.js?v=modern1','./accessory.css?v=1','./accessory-skus.json','./theme.css?v=1','./feedback.js?v=modern1','./scroll-snap.js?v=modern1','./carton-codes.json','./products.json','./manifest.webmanifest','./assets/longjing-logo.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('longjing-packaging-')&&k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
