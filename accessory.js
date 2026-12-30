@@ -21,6 +21,7 @@ function search({feedback=false}={}){
   $('#accessory-result-sub').textContent=matches.length?`SKU、品名或款名包含“${raw}”的记录。`:'试试输入更短的 SKU、品名或款名关键词。';
   if(!matches.length){panel.innerHTML='<div class="no-results">没有找到匹配项，请检查关键词或尝试输入其中一部分。</div>';return;}
   panel.innerHTML=`<div class="accessory-result-grid">${matches.map(p=>`<article class="model-result-card accessory-result-card"><div class="model-card-label">配件名称</div><h3>${escapeHtml(p.name)}</h3><div class="model-code-row"><span class="model-card-label">SKU</span><span class="model-code">${escapeHtml(p.sku)}</span></div>${p.variant?`<div class="accessory-variant"><span class="model-card-label">款名</span><span>${escapeHtml(p.variant)}</span></div>`:''}</article>`).join('')}</div>`;
+  window.LongjingAccessoryCount?.attach(panel,matches);
   if(feedback)window.LongjingFeedback?.success(button);
 }
 $('#accessory-search-form').addEventListener('submit',e=>{e.preventDefault();search({feedback:true});});
